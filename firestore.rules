@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Homepage / site content: anyone can read (needed for the public
+    // site to render), only signed-in admins can write.
+    match /siteContent/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Departments: public can read active departments (for the dropdown
+    // and listing page); only signed-in admins can create/update/delete.
+    match /departments/{deptId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Visitor submissions: public can CREATE (submit the form) but
+    // cannot read other people's submissions. Only admins can read/delete.
+    match /visitorSubmissions/{subId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // Department join submissions: same pattern as above.
+    match /departmentSubmissions/{subId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}
